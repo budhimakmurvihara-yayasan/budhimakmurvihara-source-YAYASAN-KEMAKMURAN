@@ -18,9 +18,14 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Ping Supabase (baca 1 baris kecil dari database)
+      - name: Ping Supabase (baca 1 baris kecil dari database, dengan retry)
         run: |
           curl -s -o /dev/null -w "HTTP status: %{http_code}\n" \
+            --retry 5 \
+            --retry-delay 5 \
+            --retry-all-errors \
+            --connect-timeout 10 \
+            --max-time 30 \
             "https://tgpabahjuwdcorltmhll.supabase.co/rest/v1/site_content?select=section&limit=1" \
             -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"
